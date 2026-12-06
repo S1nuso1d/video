@@ -1,5 +1,9 @@
 # Video Auditor — shared video analysis workspace
 
+<p>
+  <a href="https://github.com/S1nuso1d/video/actions/workflows/ci.yml"><img src="https://github.com/S1nuso1d/video/actions/workflows/ci.yml/badge.svg" alt="Video Auditor CI"></a>
+</p>
+
 Video Auditor is a team tool for preliminary video-quality analysis against a project's own criteria. It accepts a public YouTube URL, queues a background job, downloads the source, runs deterministic technical and frame checks, asks Google Gemini for a structured visual/audio assessment, evaluates an optional project rubric, and stores a shareable result.
 
 The product is intentionally a shared analysis workspace, not a user-management platform. There are no admin/operator/reviewer accounts, invitations, per-user permissions, or admin dashboard. Everyone who can access the workspace sees the same audit history and review queue.
