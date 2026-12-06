@@ -1,113 +1,117 @@
-# Video Auditor — shared video analysis workspace
+# Video Auditor — рабочее пространство для анализа видео
 
 <p>
-  <a href="https://github.com/S1nuso1d/video/actions/workflows/ci.yml"><img src="https://github.com/S1nuso1d/video/actions/workflows/ci.yml/badge.svg" alt="Video Auditor CI"></a>
+  <a href="https://github.com/S1nuso1d/video/actions/workflows/ci.yml"><img src="https://github.com/S1nuso1d/video/actions/workflows/ci.yml/badge.svg" alt="Проверки Video Auditor"></a>
 </p>
 
-Video Auditor is a team tool for preliminary video-quality analysis against a project's own criteria. It accepts a public YouTube URL, queues a background job, downloads the source, runs deterministic technical and frame checks, asks Google Gemini for a structured visual/audio assessment, evaluates an optional project rubric, and stores a shareable result.
+**Video Auditor** — инструмент для предварительной проверки качества видео по критериям конкретного проекта. Он принимает общедоступную ссылку YouTube, ставит задачу в фоновую очередь, загружает исходный файл, выполняет технические проверки и анализ кадров, получает структурированную оценку изображения и звука от Google Gemini, применяет заданные критерии и сохраняет результат, которым можно поделиться с командой.
 
-The product is intentionally a shared analysis workspace, not a user-management platform. There are no admin/operator/reviewer accounts, invitations, per-user permissions, or admin dashboard. Everyone who can access the workspace sees the same audit history and review queue.
+Это общее рабочее пространство для анализа, а не платформа управления пользователями. В текущей версии нет учётных записей администратора, оператора или проверяющего, приглашений, индивидуальных прав доступа и административной панели. Все участники с доступом видят одну историю проверок и одну очередь результатов, ожидающих рассмотрения.
 
-> Important: results are preliminary evidence, not a certified technical measurement or a guarantee that every defect has been found. Human inspection against the source material remains necessary for consequential decisions.
+> **Важно:** результаты анализа являются предварительными данными, а не сертифицированным измерением качества и не гарантируют обнаружение всех дефектов. При принятии важных решений необходимо самостоятельно проверять исходный материал.
 
-## Product capabilities
+## Возможности
 
-- Submit a YouTube URL, select the content type, and optionally supply project-specific technical, visual, and semantic criteria.
-- Track queued/running/cancelled/completed/failed jobs and see the current processing stage.
-- Cancel a queued or running job; the worker stops at cooperative checkpoints and cleans temporary files.
-- Inspect FFprobe metadata and technical observations separately from AI findings.
-- Inspect OpenCV sampling statistics, timestamped visual observations, and small frame previews.
-- Read the structured Gemini verdict, summary, detected defects, confidence, timestamps, and SFT annotation comment.
-- See the criteria-engine decision (APPROVE, REVIEW, REJECT) without overwriting the original Gemini verdict.
-- Record a shared team decision (approved, rejected, or needs_changes) with a comment; the decision history is append-only.
-- Copy a direct link to a particular audit. Teammates open it inside the same workspace and use the same workspace key, if one is configured.
-- View estimated Gemini usage/cost and per-stage processing timings.
-- Use the REST API or Swagger documentation at /docs to integrate the analysis engine with an existing company website or internal system.
+- Отправка ссылки YouTube, выбор типа контента и необязательная передача технических, визуальных и семантических критериев проекта.
+- Отслеживание состояний задач: в очереди, выполняется, отменена, завершена или завершилась ошибкой; отображение текущего этапа обработки.
+- Отмена задачи в очереди или во время выполнения. Worker проверяет запрос на отмену в контрольных точках и очищает временные файлы.
+- Просмотр метаданных FFprobe и технических наблюдений отдельно от результатов AI-анализа.
+- Просмотр статистики выборки OpenCV, визуальных наблюдений с временными отметками и небольших превью кадров.
+- Просмотр структурированного заключения Gemini, краткого вывода, обнаруженных дефектов, уровня уверенности, временных отметок и комментария SFT-разметки.
+- Отдельное решение механизма критериев: APPROVE, REVIEW или REJECT. Оно не перезаписывает исходное заключение Gemini.
+- Фиксация общего решения команды: одобрено, отклонено или требуется доработка. К решению можно добавить комментарий; история ведётся без перезаписи предыдущих записей.
+- Прямая ссылка на конкретную проверку. Участники открывают её в общем рабочем пространстве и используют один общий ключ доступа, если он настроен.
+- Просмотр примерного расхода и стоимости Gemini, а также времени выполнения отдельных этапов.
+- REST API и документация Swagger по адресу /docs для интеграции механизма анализа с сайтом или внутренней системой компании.
 
-The web interface is a lightweight workspace for the analysis engine. It does not attempt to replace an existing corporate portal, identity provider, or workflow application.
+Веб-интерфейс представляет собой лёгкое рабочее пространство вокруг движка анализа. Он не заменяет корпоративный портал, систему идентификации пользователей или существующую систему управления рабочими процессами.
 
-## Shared access
+## Общий доступ
 
-WORKSPACE_ACCESS_KEY is an optional shared key (minimum 32 characters), not an account system.
+**WORKSPACE_ACCESS_KEY** — необязательный общий ключ доступа длиной не менее 32 символов. Это не система учётных записей.
 
-- For development on a private localhost machine, leave it empty.
-- For a shared server, generate one random key and configure it in the server's .env.
-- Give that same key to authorized teammates through a secure channel. The browser stores it in the current tab's sessionStorage and sends it as Authorization: Bearer WORKSPACE_ACCESS_KEY.
-- Everyone with the key has the same access to every audit and can submit/cancel jobs and record team review decisions. The application does not identify individual team members.
-- If the key is empty, API endpoints are not protected by this key. Do not expose such an instance to an untrusted network.
+- Для локальной разработки на доверенном компьютере ключ можно оставить пустым.
+- Для общего сервера сгенерируйте случайный ключ и задайте его в серверном файле .env.
+- Передавайте ключ авторизованным участникам по защищённому каналу. Браузер хранит его в sessionStorage текущей вкладки и отправляет в заголовке Authorization: Bearer WORKSPACE_ACCESS_KEY.
+- Все обладатели ключа имеют одинаковый доступ ко всем проверкам: они могут создавать и отменять задачи, а также фиксировать решения команды. Приложение не идентифицирует отдельных участников.
+- Если ключ не задан, API не защищён этим механизмом. Не публикуйте такой экземпляр в недоверенной сети.
 
-Generate a key:
+Сгенерировать ключ можно командой:
 
 ~~~powershell
 python -c "import secrets; print(secrets.token_urlsafe(48))"
 ~~~
 
-For direct browser integration from an existing company portal, set CORS_ALLOWED_ORIGINS to a JSON array of exact origins, for example ["https://portal.example.com"]. Server-to-server API calls do not need browser CORS. Use HTTPS, keep the key private, and put rate limiting and appropriate network restrictions in front of any externally accessible deployment. A shared key is deliberately simpler than per-user authentication; it is not tenant isolation and cannot provide individual accountability.
+Для интеграции из существующего корпоративного портала задайте CORS_ALLOWED_ORIGINS как JSON-массив точных разрешённых источников, например ["https://portal.example.com"]. Для запросов между серверами браузерный CORS не требуется. Перед публикацией сервиса используйте HTTPS, храните ключ в секрете и настройте ограничение частоты запросов и сетевые ограничения.
 
-Audit links contain an audit ID, not an access credential. A teammate still needs the workspace key if the server requires one.
+Общий ключ выбран как более простой вариант по сравнению с индивидуальной аутентификацией. Он не обеспечивает изоляцию арендаторов и не позволяет установить, кто именно выполнил действие.
 
-## Processing workflow
+Ссылки на проверки содержат идентификатор проверки, а не данные для авторизации. Если сервер требует ключ, участнику всё равно понадобится этот ключ.
+
+## Как проходит обработка
 
 ~~~text
-Browser / existing company system
-             |
-             v
-        FastAPI API
-             |
-             v
-      PostgreSQL queue
-             |
-             v
-       Worker claims job
-       (row lock + lease)
-             |
-             v
-         yt-dlp download
-             |
-       +-----+------+
-       |            |
-       v            v
-     FFprobe      OpenCV
-  metadata and   frame sampling
-  tech findings  and visual signals
-       |            |
-       +-----+------+
-             |
-             v
-   Gemini video assessment
-   (public YouTube URI by default)
-             |
-             v
-   Criteria engine + structured report
-             |
-             v
-   Save result and processing metrics
-             |
-             v
-   Delete temporary source files
+Браузер / корпоративная система
+              |
+              v
+          FastAPI API
+              |
+              v
+       Очередь PostgreSQL
+              |
+              v
+       Worker получает задачу
+       (блокировка строки + lease)
+              |
+              v
+          Загрузка yt-dlp
+              |
+        +-----+------+
+        |            |
+        v            v
+      FFprobe      OpenCV
+   метаданные и    выборка кадров
+   тех. признаки   и визуальные сигналы
+        |            |
+        +-----+------+
+              |
+              v
+       Анализ видео Gemini
+       (по умолчанию — публичная ссылка YouTube)
+              |
+              v
+       Механизм критериев
+       и структурированный отчёт
+              |
+              v
+       Сохранение результата
+       и метрик обработки
+              |
+              v
+       Удаление временных файлов
 ~~~
 
-The worker downloads the source locally for FFprobe and OpenCV. With GEMINI_YOUTUBE_DIRECT=true, Gemini receives the public YouTube URL directly, so the same local file is not uploaded a second time through Gemini Files. Google documents this direct YouTube input as a preview feature; it requires a video publicly accessible to Google. Set the option to false to use the local downloaded file with Gemini Files instead.
+Worker загружает исходный файл локально для FFprobe и OpenCV. При GEMINI_YOUTUBE_DIRECT=true Gemini получает непосредственно общедоступную ссылку YouTube, поэтому тот же локальный файл не загружается повторно через Gemini Files. Google описывает прямую передачу YouTube-ссылки как предварительную функцию; видео должно быть общедоступно для Google. Чтобы вместо этого использовать локально загруженный файл через Gemini Files, установите значение false.
 
-## API endpoints
+## API
 
-All workspace endpoints are under /api/v1. When WORKSPACE_ACCESS_KEY is set, send it in the Bearer header.
+Все endpoints рабочего пространства находятся под префиксом /api/v1. Если задан WORKSPACE_ACCESS_KEY, передавайте его в Bearer-заголовке.
 
-| Method | Endpoint | Purpose |
+| Метод | Endpoint | Назначение |
 |---|---|---|
-| POST | /api/v1/audits | Create and queue a video analysis |
-| GET | /api/v1/audits | List the shared audit history |
-| GET | /api/v1/audits/{audit_id} | Retrieve one report/status |
-| POST | /api/v1/audits/{audit_id}/cancel | Cancel a queued/running analysis |
-| GET | /api/v1/reviews/queue | List results waiting for team review |
-| POST | /api/v1/reviews/{audit_id}/decision | Record a team decision |
-| POST | /api/v1/reviews/{audit_id}/reopen | Reopen a completed team decision |
-| GET | /api/v1/reviews/{audit_id}/history | Retrieve append-only decision history |
-| GET | /health | Health check (public) |
+| POST | /api/v1/audits | Создать задачу анализа видео и добавить её в очередь |
+| GET | /api/v1/audits | Получить общую историю проверок |
+| GET | /api/v1/audits/{audit_id} | Получить отчёт или состояние одной проверки |
+| POST | /api/v1/audits/{audit_id}/cancel | Отменить задачу в очереди или процессе выполнения |
+| GET | /api/v1/reviews/queue | Получить результаты, ожидающие решения команды |
+| POST | /api/v1/reviews/{audit_id}/decision | Зафиксировать решение команды |
+| POST | /api/v1/reviews/{audit_id}/reopen | Повторно открыть завершённое решение команды |
+| GET | /api/v1/reviews/{audit_id}/history | Получить историю решений без перезаписи |
+| GET | /health | Публичная проверка работоспособности |
 
-There are no auth-token, user-provisioning, account-role, reviewer-assignment, admin-dashboard, or admin-CSV endpoints in this workspace version.
+В этой версии рабочего пространства отсутствуют endpoints для токенов аутентификации, создания пользователей, управления ролями и проверяющими, административной панели и административного экспорта CSV.
 
-Example request:
+Пример запроса на создание проверки:
 
 ~~~powershell
 $headers = @{ Authorization = "Bearer $env:WORKSPACE_ACCESS_KEY" }
@@ -118,21 +122,27 @@ $body = @{
 Invoke-RestMethod -Method Post -Uri "http://127.0.0.1:8000/api/v1/audits" -Headers $headers -ContentType "application/json" -Body $body
 ~~~
 
-## Project criteria
+## Критерии проекта
 
-Each audit can receive a criteria_spec object. It is validated before the job is queued and stored with that audit, allowing different projects to use different rubrics without changing Python code. The current UI accepts the rubric as JSON; saved named profiles and a form-based criteria builder are future product improvements.
+Каждая проверка может получить объект criteria_spec. Перед добавлением задачи в очередь он проходит валидацию и сохраняется вместе с проверкой. Благодаря этому разные проекты могут использовать собственные наборы критериев без изменения Python-кода. Сейчас интерфейс принимает критерии в формате JSON. Сохранённые именованные профили и визуальный конструктор критериев относятся к возможным будущим улучшениям.
 
-Supported rule types:
+Поддерживаются следующие типы правил:
 
-- technical: FFprobe measurements (duration_seconds, file_size_bytes, width, height, frame_rate, has_audio, video_codec, format_name, video_bit_rate, container_bit_rate, audio_stream_count). Operators: eq, neq, gt, gte, lt, lte, between, in, not_in.
-- visual: sampled OpenCV signals by code, using finding_present, finding_absent, or max_duration.
-- semantic: Gemini defect categories using defect_present or defect_absent. Semantic rules remain unknown unless Gemini reports adequate preliminary review coverage; uncertain/low-confidence matches also remain unknown.
+- **technical** — измерения FFprobe: duration_seconds, file_size_bytes, width, height, frame_rate, has_audio, video_codec, format_name, video_bit_rate, container_bit_rate, audio_stream_count. Операторы: eq, neq, gt, gte, lt, lte, between, in, not_in.
+- **visual** — визуальные сигналы OpenCV по коду признака с операторами finding_present, finding_absent или max_duration.
+- **semantic** — категории дефектов Gemini с операторами defect_present или defect_absent. Семантические правила получают статус «неизвестно», если Gemini не сообщает о достаточном предварительном охвате проверки. Неуверенные совпадения и результаты с низкой уверенностью также остаются неизвестными.
 
-Rule severity is critical, warning, or info. A failed critical rule produces REJECT; other failures and any unknown result produce REVIEW; APPROVE is returned only when every configured rule passes. Missing technical or visual measurements are not silently treated as a pass. The result is stored in decision, decision_summary, and criteria_results; the original Gemini verdict remains unchanged.
+Уровень серьёзности правила: critical, warning или info.
 
-Example rubric: examples/criteria/outdoor_video.json.
+- Нарушение критического правила приводит к REJECT.
+- Другие нарушения и любой неизвестный результат приводят к REVIEW.
+- APPROVE возвращается только тогда, когда выполнены все заданные правила.
 
-Example create-audit request:
+Отсутствующие технические или визуальные измерения не считаются успешной проверкой. Результат сохраняется в полях decision, decision_summary и criteria_results; исходное заключение Gemini остаётся неизменным.
+
+Пример набора критериев: examples/criteria/outdoor_video.json.
+
+Пример запроса на создание проверки с критериями:
 
 ~~~json
 {
@@ -162,187 +172,190 @@ Example create-audit request:
 }
 ~~~
 
-Technical fields are allow-listed; arbitrary Python paths or expressions are not accepted. between takes a two-item value array such as [30, 180]. Visual max_duration uses seconds. Semantic codes must match the existing Gemini DefectCategory values.
+Список технических полей ограничен разрешёнными значениями: произвольные Python-пути и выражения не принимаются. Оператор between использует массив из двух значений, например [30, 180]. Для визуального правила max_duration значение задаётся в секундах. Семантические коды должны совпадать с существующими значениями Gemini DefectCategory.
 
-## Local setup (Windows PowerShell)
+## Локальный запуск (Windows PowerShell)
 
-Requirements: Python 3.11+, Docker Desktop with Compose (or PostgreSQL), Node.js for frontend syntax validation, FFmpeg/FFprobe, and a Gemini API key.
+Требования: Python 3.11 или новее, Docker Desktop с Compose (либо PostgreSQL), Node.js для проверки синтаксиса frontend JavaScript, FFmpeg/FFprobe и API-ключ Gemini.
 
-1. Clone the repository and enter it:
+1. Клонируйте репозиторий и перейдите в его папку:
 
 ~~~powershell
 git clone https://github.com/S1nuso1d/video.git
 cd video
 ~~~
 
-2. Create the local environment file once:
+2. Создайте локальный файл окружения (если его ещё нет):
 
 ~~~powershell
 Copy-Item .env.example .env
 notepad .env
 ~~~
 
-Set GEMINI_API_KEY. Do not commit .env, and do not overwrite an existing .env when updating the project. For shared access, set WORKSPACE_ACCESS_KEY on the server; for localhost-only development it can remain blank.
+Укажите GEMINI_API_KEY. Не добавляйте .env в Git и не перезаписывайте существующий файл при обновлении проекта. Для общего доступа задайте WORKSPACE_ACCESS_KEY на сервере. При разработке только на localhost его можно оставить пустым.
 
-3. Install FFmpeg and ensure both executables are on PATH. Verify:
+3. Установите FFmpeg и убедитесь, что обе программы доступны через PATH. Проверьте:
 
 ~~~powershell
 ffmpeg -version
 ffprobe -version
 ~~~
 
-4. Start PostgreSQL:
+4. Запустите PostgreSQL:
 
 ~~~powershell
 docker compose up -d postgres
 docker compose ps
 ~~~
 
-5. Create/activate a virtual environment and install dependencies:
+5. Создайте и активируйте виртуальное окружение, установите зависимости:
 
 ~~~powershell
 python -m venv .venv
-.\.venv\Scripts\Activate.ps1
+.\\.venv\\Scripts\\Activate.ps1
 python -m pip install -r requirements.txt
 ~~~
 
-6. Apply database migrations:
+6. Примените миграции базы данных:
 
 ~~~powershell
 python -m alembic upgrade head
 python -m alembic current
 ~~~
 
-7. Start the API in one PowerShell window:
+7. Запустите API в первом окне PowerShell:
 
 ~~~powershell
-.\.venv\Scripts\Activate.ps1
+.\\.venv\\Scripts\\Activate.ps1
 python -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ~~~
 
-8. Start the worker in a second PowerShell window:
+8. Запустите worker во втором окне PowerShell:
 
 ~~~powershell
-cd "C:\path\to\video"
-.\.venv\Scripts\Activate.ps1
+cd "C:\\path\\to\\video"
+.\\.venv\\Scripts\\Activate.ps1
 python -m app.worker
 ~~~
 
-Open http://127.0.0.1:8000. OpenAPI docs are at http://127.0.0.1:8000/docs.
+Откройте http://127.0.0.1:8000. Документация OpenAPI доступна по адресу http://127.0.0.1:8000/docs.
 
-## Configuration
+## Конфигурация
 
-All settings load from .env.
+Все настройки загружаются из файла .env.
 
-| Variable | Default | Purpose |
+| Переменная | Значение по умолчанию | Назначение |
 |---|---:|---|
-| DATABASE_URL | local Docker PostgreSQL | SQLAlchemy connection |
-| GEMINI_API_KEY | empty | Gemini API key |
-| WORKSPACE_ACCESS_KEY | empty | Optional shared team key |\n| CORS_ALLOWED_ORIGINS | [] | Explicit JSON list of browser origins allowed to call the API from an existing portal |
-| GEMINI_MODEL | gemini-3.8-flash | Gemini model |
-| GEMINI_YOUTUBE_DIRECT | true | Pass a public YouTube URL directly to Gemini; false uses Gemini Files |
-| GEMINI_TIMEOUT_MS | 180000 | Gemini HTTP request timeout in milliseconds |
-| GEMINI_RETRY_ATTEMPTS | 3 | SDK attempts including the first |
-| GEMINI_INPUT_PRICE_USD_PER_MILLION | 0.75 | Configured input rate |
-| GEMINI_CACHED_INPUT_PRICE_USD_PER_MILLION | 0.075 | Configured cached-input rate |
-| GEMINI_OUTPUT_PRICE_USD_PER_MILLION | 3.75 | Configured output rate (includes thinking tokens) |
-| GEMINI_PRICING_VERSION | 2026-11-standard-paid | Rate-card identifier stored with usage |
-| GEMINI_USD_TO_RUB_RATE | 0 | Optional conversion rate; 0 disables RUB estimate |
-| YT_DLP_BINARY | yt-dlp | Downloader executable |
-| VIDEO_TEMP_ROOT | storage/temp | Temporary video root |
-| VIDEO_FORMAT | bv+ba/b | Download the best available source rendition |
-| VIDEO_MAX_FILESIZE_BYTES | 1500000000 | Maximum download size |
-| VIDEO_DOWNLOAD_TIMEOUT_SECONDS | 900 | Download timeout |
-| FFPROBE_BINARY | ffprobe | FFprobe executable/path |
-| FFPROBE_TIMEOUT_SECONDS | 30 | Metadata extraction timeout |
-| FFPROBE_REQUIRED | false | Fail the audit if FFprobe is unavailable |
-| CV_ANALYSIS_REQUIRED | false | Fail the audit if OpenCV analysis cannot run |
-| CV_SAMPLE_INTERVAL_SECONDS | 0.5 | Target interval between sampled frames |
-| CV_MAX_SAMPLES | 1200 | Maximum number of frames sampled |
-| CV_ANALYSIS_TIMEOUT_SECONDS | 120 | OpenCV stage time budget |
-| CV_RESIZE_WIDTH | 320 | Maximum analysis-frame width |
-| CV_BLACK_LUMA_THRESHOLD | 16 | Grayscale threshold for dark pixels |
-| CV_BLACK_PIXEL_RATIO | 0.985 | Dark-pixel ratio for black-frame candidate |
-| CV_BLACK_MIN_DURATION_SECONDS | 0.75 | Minimum estimated black interval |
-| CV_FREEZE_MEAN_DIFF_THRESHOLD | 0.8 | Freeze-like frame difference threshold |
-| CV_FREEZE_CHANGED_PIXEL_RATIO | 0.002 | Maximum changed-pixel ratio |
-| CV_FREEZE_PIXEL_DELTA | 3 | Pixel delta considered changed |
-| CV_FREEZE_MIN_DURATION_SECONDS | 2.5 | Minimum freeze-like interval |
-| CV_SCENE_CHANGE_THRESHOLD | 0.65 | Scene-change candidate threshold |
-| CV_BLUR_FOCUS_THRESHOLD | 20 | Laplacian variance blur threshold |
-| CV_BLUR_MIN_DURATION_SECONDS | 1.5 | Minimum sustained low-focus interval |
-| CV_EVIDENCE_MAX_FRAMES | 8 | Maximum preview frames per audit |
-| CV_EVIDENCE_WIDTH | 240 | Preview frame width |
-| CV_EVIDENCE_JPEG_QUALITY | 45 | JPEG preview quality |
-| CV_EVIDENCE_MAX_BYTES_PER_FRAME | 12000 | Maximum encoded preview size |
-| AUDIT_MAX_ATTEMPTS | 2 | Maximum worker claims |
-| AUDIT_RETRY_DELAY_SECONDS | 30 | Base retry delay |
-| GEMINI_RATE_LIMIT_COOLDOWN_SECONDS | 120 | Queue cooldown after HTTP 429 |
-| WORKER_POLL_SECONDS | 2 | Queue polling interval |
-| WORKER_HEARTBEAT_SECONDS | 15 | Worker heartbeat interval |
-| WORKER_LEASE_TIMEOUT_SECONDS | 90 | Lease expiry threshold |
-| WORKER_RECOVERY_INTERVAL_SECONDS | 15 | Stale-lease recovery interval |
+| DATABASE_URL | локальный PostgreSQL в Docker | Подключение SQLAlchemy |
+| GEMINI_API_KEY | пусто | API-ключ Gemini |
+| WORKSPACE_ACCESS_KEY | пусто | Необязательный общий ключ команды |
+| CORS_ALLOWED_ORIGINS | [] | Явный JSON-список источников браузера, которым разрешены запросы к API из существующего портала |
+| GEMINI_MODEL | gemini-3.8-flash | Модель Gemini |
+| GEMINI_YOUTUBE_DIRECT | true | Передавать Gemini публичную ссылку YouTube напрямую; false использует Gemini Files |
+| GEMINI_TIMEOUT_MS | 180000 | Тайм-аут HTTP-запроса к Gemini в миллисекундах |
+| GEMINI_RETRY_ATTEMPTS | 3 | Число попыток SDK, включая первую |
+| GEMINI_INPUT_PRICE_USD_PER_MILLION | 0.75 | Заданная стоимость входных токенов |
+| GEMINI_CACHED_INPUT_PRICE_USD_PER_MILLION | 0.075 | Заданная стоимость кэшированных входных токенов |
+| GEMINI_OUTPUT_PRICE_USD_PER_MILLION | 3.75 | Заданная стоимость выходных токенов, включая thinking tokens |
+| GEMINI_PRICING_VERSION | 2026-11-standard-paid | Идентификатор тарифной сетки, сохраняемый вместе с данными об использовании |
+| GEMINI_USD_TO_RUB_RATE | 0 | Необязательный курс конвертации; значение 0 отключает оценку в рублях |
+| YT_DLP_BINARY | yt-dlp | Исполняемый файл загрузчика |
+| VIDEO_TEMP_ROOT | storage/temp | Корневая папка временных видеофайлов |
+| VIDEO_FORMAT | bv+ba/b | Загрузка наилучшего доступного варианта исходного видео |
+| VIDEO_MAX_FILESIZE_BYTES | 1500000000 | Максимальный размер загружаемого файла |
+| VIDEO_DOWNLOAD_TIMEOUT_SECONDS | 900 | Тайм-аут загрузки |
+| FFPROBE_BINARY | ffprobe | Имя или путь к FFprobe |
+| FFPROBE_TIMEOUT_SECONDS | 30 | Тайм-аут извлечения метаданных |
+| FFPROBE_REQUIRED | false | Завершать проверку ошибкой, если FFprobe недоступен |
+| CV_ANALYSIS_REQUIRED | false | Завершать проверку ошибкой, если не удалось выполнить анализ OpenCV |
+| CV_SAMPLE_INTERVAL_SECONDS | 0.5 | Целевой интервал между анализируемыми кадрами |
+| CV_MAX_SAMPLES | 1200 | Максимальное количество анализируемых кадров |
+| CV_ANALYSIS_TIMEOUT_SECONDS | 120 | Лимит времени этапа OpenCV |
+| CV_RESIZE_WIDTH | 320 | Максимальная ширина кадра для анализа |
+| CV_BLACK_LUMA_THRESHOLD | 16 | Порог яркости пикселя в оттенках серого |
+| CV_BLACK_PIXEL_RATIO | 0.985 | Доля тёмных пикселей для кандидата на чёрный кадр |
+| CV_BLACK_MIN_DURATION_SECONDS | 0.75 | Минимальная предполагаемая длительность чёрного интервала |
+| CV_FREEZE_MEAN_DIFF_THRESHOLD | 0.8 | Порог разницы кадров для признака возможного зависания |
+| CV_FREEZE_CHANGED_PIXEL_RATIO | 0.002 | Максимальная доля изменившихся пикселей |
+| CV_FREEZE_PIXEL_DELTA | 3 | Разница яркости пикселя, считающаяся изменением |
+| CV_FREEZE_MIN_DURATION_SECONDS | 2.5 | Минимальная длительность интервала, похожего на зависание |
+| CV_SCENE_CHANGE_THRESHOLD | 0.65 | Порог кандидата на смену сцены |
+| CV_BLUR_FOCUS_THRESHOLD | 20 | Порог размытия по дисперсии Лапласиана |
+| CV_BLUR_MIN_DURATION_SECONDS | 1.5 | Минимальная длительность устойчивого снижения резкости |
+| CV_EVIDENCE_MAX_FRAMES | 8 | Максимальное количество кадров-превью на проверку |
+| CV_EVIDENCE_WIDTH | 240 | Ширина кадра-превью |
+| CV_EVIDENCE_JPEG_QUALITY | 45 | Качество JPEG-превью |
+| CV_EVIDENCE_MAX_BYTES_PER_FRAME | 12000 | Максимальный размер закодированного превью |
+| AUDIT_MAX_ATTEMPTS | 2 | Максимальное количество попыток обработки задачи |
+| AUDIT_RETRY_DELAY_SECONDS | 30 | Базовая задержка перед повторной попыткой |
+| GEMINI_RATE_LIMIT_COOLDOWN_SECONDS | 120 | Пауза очереди после HTTP 429 |
+| WORKER_POLL_SECONDS | 2 | Интервал опроса очереди worker |
+| WORKER_HEARTBEAT_SECONDS | 15 | Интервал heartbeat worker |
+| WORKER_LEASE_TIMEOUT_SECONDS | 90 | Порог истечения lease |
+| WORKER_RECOVERY_INTERVAL_SECONDS | 15 | Интервал восстановления задач с устаревшим lease |
 
-The lease timeout must be at least three times the heartbeat interval.
+Тайм-аут lease должен быть как минимум в три раза больше интервала heartbeat.
 
-## Processing performance and diagnostics
+## Производительность и диагностика обработки
 
-The API response includes processing_stage, processing_metrics, Gemini token usage, and estimated costs when provider usage data is available. The worker logs download, FFprobe, OpenCV, Gemini upload/preparation (when used), and Gemini interaction durations separately. The browser polls only the currently selected audit every five seconds.
+Ответ API содержит processing_stage, processing_metrics, сведения об использовании токенов Gemini и примерную стоимость, если провайдер предоставляет данные об использовании. Worker отдельно записывает длительность загрузки, FFprobe, OpenCV, подготовки или загрузки в Gemini (если используется) и обращения к Gemini. Браузер опрашивает состояние только выбранной проверки раз в пять секунд.
 
-OpenCV currently targets one sample every 0.5 seconds, up to 1,200 samples, resized to 320 pixels wide. This is a bounded screening pass, not full frame-by-frame defect adjudication. A 120-second CV timeout is a safety limit, not an expected runtime. If the CV stage times out and CV_ANALYSIS_REQUIRED=false, the worker should preserve a warning and continue to Gemini; with the setting true, the timeout fails the audit. Check the worker log and the actual .env value when Gemini shows zero processing time.
+Сейчас OpenCV стремится анализировать один кадр каждые 0,5 секунды, максимум 1 200 кадров, с шириной изображения до 320 пикселей. Это ограниченный предварительный анализ, а не проверка каждого кадра. Тайм-аут OpenCV в 120 секунд — защитное ограничение, а не ожидаемая длительность работы. Если этап CV превышает лимит и CV_ANALYSIS_REQUIRED=false, worker должен сохранить предупреждение и продолжить обработку через Gemini. При значении true тайм-аут завершает проверку ошибкой. Если в отчёте время обработки Gemini равно нулю, проверьте журнал worker и фактическое значение в .env.
 
-If the report says FFprobe is unavailable, install FFmpeg/FFprobe and restart the API/worker process so Windows PATH changes are visible. Until FFprobe is available, technical metadata and rules depending on it cannot be evaluated.
+Если отчёт сообщает, что FFprobe недоступен, установите FFmpeg/FFprobe и перезапустите процессы API и worker, чтобы они увидели обновлённый Windows PATH. Пока FFprobe недоступен, технические метаданные и зависящие от них правила оценить нельзя.
 
-The Gemini pricing values are configured estimates, not Google invoices. The output rate includes thinking tokens; thinking is shown separately for diagnostics and must not be charged twice. Update the rate card when the model, billing tier, or provider prices change. The rate-card identifier and usage metadata are stored with the audit.
+Значения стоимости Gemini — настроечные оценки, а не счета Google. Тариф выходных токенов уже включает thinking tokens; они отображаются отдельно для диагностики и не должны учитываться повторно. Обновляйте тарифную сетку при смене модели, тарифного плана или цен провайдера. Идентификатор тарифной сетки и метаданные использования сохраняются вместе с проверкой.
 
-## Worker reliability
+## Надёжность worker
 
-Each claimed audit receives a worker ID, lease token, heartbeat timestamp, and attempt count. The worker refreshes its lease periodically in a separate thread. Recovery returns a stale job to the queue if the attempt budget remains; otherwise it fails. Lease tokens prevent a worker with an expired claim from overwriting a newer attempt.
+Каждая полученная задача получает идентификатор worker, lease-токен, временную отметку heartbeat и счётчик попыток. Worker периодически продлевает lease в отдельном потоке. Механизм восстановления возвращает задачу с устаревшим lease в очередь, если лимит попыток ещё не исчерпан; в противном случае задача завершается ошибкой. Lease-токены не позволяют worker с истёкшим разрешением перезаписать результат более новой попытки.
 
-The worker cooperatively observes cancellation at stage boundaries and during supported subprocess/frame-processing waits. The current synchronous Gemini Interactions call cannot be forcefully interrupted mid-request; a cancellation requested during that call is applied after the call returns or times out, and its result is discarded.
+Worker учитывает отмену в контрольных точках этапов обработки, а также во время поддерживаемого ожидания подпроцессов и обработки кадров. Текущий синхронный вызов Gemini Interactions невозможно принудительно прервать посреди запроса. Если отмена запрошена во время такого вызова, она применяется после его завершения или тайм-аута, а полученный результат отбрасывается.
 
-Temporary source files are isolated per audit and removed after processing. Worker startup also removes abandoned temporary directories from unclean shutdowns.
+Временные исходные файлы изолированы по идентификатору проверки и удаляются после обработки. При запуске worker также удаляет временные каталоги, оставшиеся после аварийного завершения.
 
-## Expert-labelled calibration
+## Калибровка по экспертной разметке
 
-The offline calibration tool compares results with expert labels. It does not change production verdicts or fine-tune Gemini/OpenCV.
+Инструмент автономной калибровки сравнивает результаты с экспертной разметкой. Он не меняет производственные заключения и не дообучает Gemini или OpenCV.
 
-Prepare UTF-8 JSONL with one sample per line. The included example is synthetic; meaningful metrics require independently reviewed real samples and an agreed defect taxonomy.
+Подготовьте JSONL в UTF-8: один пример на строку. В комплекте есть синтетический пример. Для содержательных метрик нужны реальные независимо проверенные примеры и согласованная таксономия дефектов.
 
 ~~~powershell
 python -m app.calibration_cli --input examples/calibration/example.jsonl --output reports/calibration.json --markdown reports/calibration.md
 ~~~
 
-The evaluator reports the three-class verdict confusion matrix, accuracy, balanced accuracy, decision coverage, manual-review share, false-acceptance/rejection rates, and per-defect precision/recall/F1. It uses exact defect-code matching; taxonomy mappings must be explicit.
+Оценщик формирует матрицу ошибок для трёх классов заключений, accuracy, balanced accuracy, долю автоматических решений, долю ручной проверки, частоту ложного принятия и отклонения, а также precision/recall/F1 по каждому типу дефекта. Сопоставление кодов дефектов выполняется по точному совпадению; правила сопоставления таксономий должны задаваться явно.
 
-## Tests
+## Тесты
 
 ~~~powershell
 python -m pytest
 python scripts/check_frontend.py
 ~~~
 
-Tests cover API schemas, worker leases/cancellation, downloader cleanup, FFprobe parsing, OpenCV signals, criteria evaluation, Gemini usage/cost handling, and shared-workspace access/review. External YouTube and Gemini calls are mocked; passing automated tests does not prove live provider access or establish real-video processing time. Run an end-to-end test with a video the team is authorized to process after deployment.
+Тесты охватывают API-схемы, lease и отмену задач worker, очистку после загрузки, разбор FFprobe, сигналы OpenCV, оценку критериев, учёт использования и стоимости Gemini, а также общий доступ и командное рассмотрение результатов.
 
-## Data compatibility
+Внешние обращения к YouTube и Gemini заменены моками. Успешное прохождение автоматических тестов не подтверждает доступность внешних сервисов и не определяет фактическое время обработки реального видео. После развёртывания выполните сквозную проверку на видео, которое команда имеет право обрабатывать.
 
-This branch removes account and admin APIs and the corresponding UI. It does not drop legacy user_accounts tables or user-reference columns from the existing PostgreSQL schema. Those records are retained to avoid destructive migrations and preserve existing audit data. New audits are shared and are not assigned to individual users.
+## Совместимость данных
 
-## Limitations and responsible use
+В этой ветке удалены API и интерфейс для учётных записей и административных функций. При этом старые таблицы user_accounts и столбцы со ссылками на пользователей в существующей схеме PostgreSQL не удаляются. Эти данные сохраняются, чтобы избежать разрушительных миграций и не потерять историю проверок. Новые проверки являются общими и не назначаются отдельным пользователям.
 
-1. Gemini does not guarantee that every frame or audio sample is inspected. Timestamps, duration estimates, and confidence can be inaccurate.
-2. Black/freeze/scene-change/blur signals are heuristic screening indicators. They can miss short events between samples or flag intentional dark/static scenes and motion as possible issues.
-3. Missing FFprobe metadata means technical measurements/rules cannot be evaluated. Missing evidence must not be treated as a pass.
-4. Source downloading must comply with platform terms, copyright, and the content owner's permissions. Process only material the team is authorized to analyze and share.
-5. JPEG evidence previews are stored in audit records and can contain source-video content. Apply a suitable database retention policy.
-6. A shared workspace key grants the same access to every team member who possesses it. Use appropriate network controls and HTTPS before team/public exposure.
-7. The PostgreSQL-backed worker is an MVP queue. High-volume deployments need monitoring, concurrency limits, operational alerting, and a deliberately managed job-queue architecture.
+## Ограничения и ответственное использование
 
-## Useful documentation
+1. Gemini не гарантирует проверку каждого кадра или аудиосэмпла. Временные отметки, оценка длительности и уровень уверенности могут быть неточными.
+2. Сигналы чёрного кадра, зависания, смены сцены и размытия являются эвристическими индикаторами. Они могут пропустить короткие события между выборками или отметить намеренно тёмные/статичные сцены и движение как возможную проблему.
+3. При отсутствии метаданных FFprobe технические измерения и соответствующие правила оценить нельзя. Отсутствие доказательств нельзя считать успешным результатом.
+4. Загрузка исходного видео должна соответствовать условиям платформы, авторскому праву и разрешениям правообладателя. Обрабатывайте только материалы, которые команда имеет право анализировать и распространять.
+5. JPEG-превью сохраняются в записях проверок и могут содержать фрагменты исходного видео. Настройте подходящую политику хранения данных в базе.
+6. Общий ключ рабочего пространства предоставляет одинаковый доступ всем, кто им владеет. Перед командной или публичной публикацией настройте HTTPS и необходимые сетевые ограничения.
+7. Очередь worker на PostgreSQL — решение уровня MVP. Для высокой нагрузки потребуются мониторинг, ограничения параллелизма, операционные оповещения и продуманная архитектура очередей.
+
+## Полезная документация
 
 - FFmpeg / FFprobe: https://ffmpeg.org/ffprobe.html
-- Gemini video understanding: https://ai.google.dev/gemini-api/docs/video-understanding
-- Gemini structured outputs: https://ai.google.dev/gemini-api/docs/structured-output
+- Анализ видео в Gemini: https://ai.google.dev/gemini-api/docs/video-understanding
+- Структурированные ответы Gemini: https://ai.google.dev/gemini-api/docs/structured-output
 - FastAPI: https://fastapi.tiangolo.com/
 - SQLAlchemy: https://docs.sqlalchemy.org/
 - Alembic: https://alembic.sqlalchemy.org/
