@@ -212,7 +212,7 @@ docker compose ps
 
 ~~~powershell
 python -m venv .venv
-.\\.venv\\Scripts\\Activate.ps1
+.\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
 ~~~
 
@@ -226,15 +226,15 @@ python -m alembic current
 7. Запустите API в первом окне PowerShell:
 
 ~~~powershell
-.\\.venv\\Scripts\\Activate.ps1
+.\.venv\Scripts\Activate.ps1
 python -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ~~~
 
 8. Запустите worker во втором окне PowerShell:
 
 ~~~powershell
-cd "C:\\path\\to\\video"
-.\\.venv\\Scripts\\Activate.ps1
+cd "C:\path\to\video"
+.\.venv\Scripts\Activate.ps1
 python -m app.worker
 ~~~
 
